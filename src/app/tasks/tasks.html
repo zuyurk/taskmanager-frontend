@@ -1,0 +1,90 @@
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>✅ Task Manager</h1>
+    <p>Stay organized, get things done</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="number">{{ tasks.length }}</div>
+      <div class="label">Total</div>
+    </div>
+    <div class="stat-card pending">
+      <div class="number">{{ tasks.length - completedCount() }}</div>
+      <div class="label">Pending</div>
+    </div>
+    <div class="stat-card completed">
+      <div class="number">{{ completedCount() }}</div>
+      <div class="label">Completed</div>
+    </div>
+  </div>
+
+  <!-- Add Task -->
+  <div class="add-card">
+    <h2>New Task</h2>
+    <div class="input-row">
+      <input [(ngModel)]="newTask.title"
+             placeholder="What needs to be done?"
+             class="input" />
+      <input [(ngModel)]="newTask.description"
+             placeholder="Description (optional)"
+             class="input" />
+    </div>
+    <button (click)="createTask()" class="btn-add">+ Add Task</button>
+  </div>
+
+  <!-- Task List -->
+  <div class="section-title">{{ tasks.length }} Task{{ tasks.length !== 1 ? 's' : '' }}</div>
+
+  <div *ngFor="let task of tasks"
+       class="task-card"
+       [class.is-completed]="task.completed">
+
+    <!-- View mode -->
+    <div *ngIf="editingTask?.id !== task.id">
+      <div class="task-header">
+        <span class="task-title" [class.completed]="task.completed">
+          {{ task.title }}
+        </span>
+        <span class="badge" [class.done]="task.completed">
+          {{ task.completed ? 'Completed' : 'Pending' }}
+        </span>
+      </div>
+      <p class="task-desc">{{ task.description }}</p>
+      <div class="task-actions">
+        <button (click)="startEdit(task)" class="btn btn-edit">✏️ Edit</button>
+        <button (click)="deleteTask(task.id!)" class="btn btn-delete">🗑️ Delete</button>
+      </div>
+    </div>
+
+    <!-- Edit mode -->
+    <div *ngIf="editingTask?.id === task.id">
+      <div class="edit-row">
+        <input [(ngModel)]="editingTask!.title" class="input" placeholder="Title" />
+        <input [(ngModel)]="editingTask!.description" class="input" placeholder="Description" />
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" [(ngModel)]="editingTask!.completed" id="completed" />
+        <label for="completed">Mark as completed</label>
+      </div>
+      <div class="task-actions">
+        <button (click)="saveEdit()" class="btn btn-save">💾 Save</button>
+        <button (click)="cancelEdit()" class="btn btn-cancel">Cancel</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="tasks.length === 0" class="empty">
+    <div class="empty-icon">📋</div>
+    <p>No tasks yet — add one above!</p>
+  </div>
+
+</div>
